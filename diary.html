@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日记本</title>
+<style>
+  :root {
+    --pink-100: #fff0f3;
+    --pink-200: #ffe0e6;
+    --pink-300: #ffb3c1;
+    --pink-400: #fb6f92;
+    --pink-500: #e05780;
+    --pink-600: #c0426a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, var(--pink-100), var(--pink-200));
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .container { width: 100%; max-width: 600px; }
+
+  h1 {
+    text-align: center;
+    color: var(--pink-500);
+    font-size: 28px;
+    margin-bottom: 30px;
+    letter-spacing: 4px;
+  }
+
+  .entry-form {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(251, 111, 146, 0.15);
+    margin-bottom: 24px;
+  }
+
+  .entry-form .date {
+    color: var(--pink-400);
+    font-size: 14px;
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  textarea {
+    width: 100%;
+    height: 180px;
+    border: 2px solid var(--pink-200);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 15px;
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    color: #4a3040;
+    line-height: 1.8;
+  }
+  textarea:focus { border-color: var(--pink-400); }
+
+  button {
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: opacity 0.2s;
+  }
+  button:hover { opacity: 0.9; }
+
+  .entries { display: flex; flex-direction: column; gap: 14px; }
+
+  .entry {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px 24px;
+    box-shadow: 0 2px 12px rgba(251, 111, 146, 0.1);
+    border-left: 4px solid var(--pink-300);
+  }
+
+  .entry .date {
+    color: var(--pink-400);
+    font-size: 13px;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .entry .content {
+    color: #5a3e50;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    font-size: 15px;
+  }
+
+  .empty {
+    text-align: center;
+    color: var(--pink-300);
+    padding: 60px 0;
+    font-size: 15px;
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>日 记 本</h1>
+
+  <div class="entry-form">
+    <div class="date" id="today"></div>
+    <textarea id="content" placeholder="今天发生了什么..."></textarea>
+    <button onclick="save()">保 存</button>
+  </div>
+
+  <div class="entries" id="entries"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'pink_diary_entries';
+
+function fmt(d) {
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}年${pad(d.getMonth() + 1)}月${pad(d.getDate())}日 ` +
+         `星期${'日一二三四五六'[d.getDay()]} ` +
+         `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { return []; }
+}
+
+function render() {
+  const entries = load();
+  const el = document.getElementById('entries');
+  if (!entries.length) {
+    el.innerHTML = '<div class="empty">还没有日记，写点什么吧</div>';
+    return;
+  }
+  el.innerHTML = entries
+    .slice().reverse()
+    .map(e => `<div class="entry">
+      <div class="date">${e.date}</div>
+      <div class="content">${e.content}</div>
+    </div>`)
+    .join('');
+}
+
+function save() {
+  const content = document.getElementById('content').value.trim();
+  if (!content) return;
+
+  const entries = load();
+  entries.push({ date: fmt(new Date()), content });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+
+  document.getElementById('content').value = '';
+  document.getElementById('today').textContent = fmt(new Date());
+  render();
+}
+
+document.getElementById('today').textContent = fmt(new Date());
+render();
+</script>
+</body>
+</html>
